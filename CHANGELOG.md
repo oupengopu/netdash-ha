@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-10)
+
+- 修复 manifest.json（integration_type: hub、version 0.1.2）
+
 ## 0.1.1 (2026-12-10)
 
 - 修正模板实体命名（sensor.netdash_lat_v6_ms 等与文档一致）
