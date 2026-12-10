@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -20,9 +20,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up netdash sensors."""
     coordinator: NetdashCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
-        NetdashSensor(coordinator, description) for description in SENSORS
-    )
+    entities: list[SensorEntity] = [NetdashDevicesSensor(coordinator)]
+    entities.extend(NetdashSensor(coordinator, d) for d in SENSORS)
+    async_add_entities(entities)
 
 
 class NetdashSensor(CoordinatorEntity[NetdashCoordinator], SensorEntity):
@@ -54,3 +54,57 @@ class NetdashSensor(CoordinatorEntity[NetdashCoordinator], SensorEntity):
         if value in (None, ""):
             return None
         return str(value)
+
+class NetdashDevicesSensor(CoordinatorEntity[NetdashCoordinator], SensorEntity):
+    """在线设备列表：state = 在线设备数，attributes.devices = 在线设备明细。
+
+    离线设备不出现在 devices 列表里（attributes.offline_count 只给数量）。
+    """
+
+    _attr_has_entity_name = True
+    _attr_name = "Devices"
+    _attr_icon = "mdi:devices"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: NetdashCoordinator) -> None:
+        super().__init__(coordinator)
+        host = coordinator.entry.data[CONF_HOST]
+        self._attr_unique_id = f"{host}_devices"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, host)},
+            manufacturer=MANUFACTURER,
+            model=MODEL,
+            name="netdash",
+            configuration_url=host,
+        )
+
+    @property
+    def native_value(self) -> int:
+        return len(self._online_devices())
+
+    def _all_devices(self) -> list[dict]:
+        return list((self.coordinator.data or {}).get("devices") or [])
+
+    def _online_devices(self) -> list[dict]:
+        return [d for d in self._all_devices() if d.get("online")]
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        online = self._online_devices()
+        total = self._all_devices()
+        return {
+            "devices": [
+                {
+                    "name": d.get("name") or d.get("ip") or d.get("mac"),
+                    "ip": d.get("ip"),
+                    "mac": d.get("mac"),
+                    "vendor": d.get("vendor"),
+                    "link": d.get("link"),
+                    "type": d.get("type"),
+                    "online_src": d.get("online_src"),
+                }
+                for d in online
+            ],
+            "offline_count": len(total) - len(online),
+            "total_count": len(total),
+        }

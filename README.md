@@ -62,6 +62,8 @@ binary_sensor.netdash_honk     honk 代理
 binary_sensor.netdash_mss      MSS 钳位
 binary_sensor.netdash_ntp      NTP 同步
 binary_sensor.netdash_ipv6     IPv6 可用
+
+sensor.netdash_devices          在线设备列表（属性 devices）
 ```
 
 ## 自动化示例
@@ -134,29 +136,58 @@ GET http://<netdash-ip>:8888/api/ha?token=<API_TOKEN>
 ## 许可
 
 MIT
-## 设备在线状态（device_tracker）
+## 设备在线列表（单个传感器）
 
-netdash 设备列表里的每个客户端都会自动生成一个 `device_tracker`：
+不按设备建实体，只用 **一个** 传感器 `sensor.netdash_devices`：
 
-- `home` = 在线，`not_home` = 离线
-- 新设备上线后自动出现；设备从列表消失 → 实体变 `unavailable`
-- 属性包含：`ip` / `mac` / `vendor` / `link`（有线/2.4G/5G）/ `type` / `online_src` / `last_offline`
-- 实体 ID：
-  - 英文名设备：`device_tracker.netdash_<name>`（如 `device_tracker.netdash_sony_ps`）
-  - 中文名设备：`device_tracker.netdash_mac_<MAC 后 6 位>`（中文无法稳定转 slug，用 MAC 保证可预测）
-  - 可在 HA「实体设置」里改成你喜欢的 entity_id，自动化引用以实际 ID 为准
+- `state` = 在线设备数
+- `attributes.devices` = **在线设备列表**（离线设备不出现）
+  每项含：`name` / `ip` / `mac` / `vendor` / `link`（有线/2.4G/5G）/ `type` / `online_src`
+- `attributes.offline_count` = 离线数量（只给数字，不列明细）
+- `attributes.total_count` = 设备总数
 
-自动化示例：
+### 自动化示例
+
+某设备离线时触发（以 `客厅电视` 为例，名字取 `attributes.devices[].name`）：
 
 ```yaml
 automation:
-  - alias: "电视上线时打开氛围灯"
+  - alias: "客厅电视离线 5 分钟"
     trigger:
-      - platform: state
-        entity_id: device_tracker.netdash_mac_ac1794d1c289
-        to: "home"
+      - platform: template
+        value_template: >
+          {{ state_attr('sensor.netdash_devices','devices')
+             | selectattr('name','eq','客厅电视') | list | count == 0 }}
+        for: "00:05:00"
     action:
-      - service: light.turn_on
-        target:
-          entity_id: light.living_room
+      - service: persistent_notification.create
+        data:
+          title: "客厅电视离线"
+          message: "已离线 5 分钟"
 ```
+
+某设备上线时触发：
+
+```yaml
+automation:
+  - alias: "客厅电视上线"
+    trigger:
+      - platform: template
+        value_template: >
+          {{ state_attr('sensor.netdash_devices','devices')
+             | selectattr('name','eq','客厅电视') | list | count > 0 }}
+    action:
+      - service: persistent_notification.create
+        data:
+          title: "客厅电视上线"
+```
+
+在模板里查任意设备：
+
+```jinja
+{{ state_attr('sensor.netdash_devices','devices') | map(attribute='name') | list }}
+{{ (state_attr('sensor.netdash_devices','devices') | selectattr('mac','eq','ac:17:94:d1:c2:89') | list | count) > 0 }}
+{{ state_attr('sensor.netdash_devices','offline_count') }}
+```
+
+> 设备名/在线判定来自 netdash（ping + iKuai + ARP 综合），`online_src` 告诉你判定来源（`ping` / `ikuai` / `arp` / `offline`）。

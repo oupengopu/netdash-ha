@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12-11)
+
+- **重做设备在线状态**：不再为每台设备建实体，改为单个 sensor.netdash_devices`n  - state = 在线设备数
+  - attributes.devices = 在线设备列表（name/ip/mac/vendor/link/type/online_src）
+  - attributes.offline_count / total_count
+- 移除 device_tracker 平台
+
 ## 0.2.0 (2026-12-11)
 
 - 新增 **device_tracker**：每个局域网设备一个实体（home=在线 / not_home=离线）
