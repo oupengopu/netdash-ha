@@ -134,3 +134,29 @@ GET http://<netdash-ip>:8888/api/ha?token=<API_TOKEN>
 ## 许可
 
 MIT
+## 设备在线状态（device_tracker）
+
+netdash 设备列表里的每个客户端都会自动生成一个 `device_tracker`：
+
+- `home` = 在线，`not_home` = 离线
+- 新设备上线后自动出现；设备从列表消失 → 实体变 `unavailable`
+- 属性包含：`ip` / `mac` / `vendor` / `link`（有线/2.4G/5G）/ `type` / `online_src` / `last_offline`
+- 实体 ID：
+  - 英文名设备：`device_tracker.netdash_<name>`（如 `device_tracker.netdash_sony_ps`）
+  - 中文名设备：`device_tracker.netdash_mac_<MAC 后 6 位>`（中文无法稳定转 slug，用 MAC 保证可预测）
+  - 可在 HA「实体设置」里改成你喜欢的 entity_id，自动化引用以实际 ID 为准
+
+自动化示例：
+
+```yaml
+automation:
+  - alias: "电视上线时打开氛围灯"
+    trigger:
+      - platform: state
+        entity_id: device_tracker.netdash_mac_ac1794d1c289
+        to: "home"
+    action:
+      - service: light.turn_on
+        target:
+          entity_id: light.living_room
+```

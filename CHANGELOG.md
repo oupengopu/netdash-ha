@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-11)
+
+- 新增 **device_tracker**：每个局域网设备一个实体（home=在线 / not_home=离线）
+  - 动态跟随 netdash 设备列表（新设备自动出现，消失的设备变为不可用）
+  - 属性：ip / mac / vendor / link / type / online_src / last_offline
+- 对应 netdash /api/ha 新增 devices 列表
+
 ## 0.1.3 (2026-12-10)
 
 - 修复 hassfest：manifest 键按字母序排列
