@@ -1,0 +1,102 @@
+# ------------------------------------------------------------
+# 可选：不用集成、只用 YAML 时的等价配置（现代 HA 语法）
+# 把 <NETDASH_IP> / <API_TOKEN> 换成你自己的值
+# 放到 /config/packages/netdash.yaml，并在 configuration.yaml 里：
+#   homeassistant:
+#     packages: !include_dir_named packages
+# ------------------------------------------------------------
+rest:
+  - resource: "http://<NETDASH_IP>:8888/api/ha?token=<API_TOKEN>"
+    scan_interval: 30
+    timeout: 10
+    sensor:
+      - name: "netdash"
+        unique_id: netdash_ha_status
+        value_template: "{{ value_json.status }}"
+        icon: mdi:router-network
+        json_attributes:
+          - ts
+          - warn_count
+          - pppoe_ip
+          - pppoe_up
+          - rx_mbps
+          - tx_mbps
+          - peak_rx_mbps
+          - peak_tx_mbps
+          - rx_total_gb
+          - tx_total_gb
+          - today_rx_gb
+          - today_tx_gb
+          - rx_pps
+          - tx_pps
+          - cpu_pct
+          - mem_pct
+          - mem_used_mb
+          - mem_total_mb
+          - swap_used_mb
+          - disk_pct
+          - lat_gw_ms
+          - lat_dns_ms
+          - lat_v6_ms
+          - jitter_ms
+          - loss_pct
+          - dns_cn_ms
+          - dns_foreign_ms
+          - dns_cn_fail
+          - dns_foreign_fail
+          - tcp_estab
+          - tcp_tw
+          - tcp_orphan
+          - conntrack
+          - conntrack_pct
+          - conn_proxy
+          - conn_direct
+          - honk_conns
+          - honk_nodes
+          - dhcp_leases
+          - dhcp_static
+          - dhcp_used
+          - dhcp_pool
+          - dhcp_pct
+          - dhcp_active
+          - online_devices
+          - total_devices
+          - mss_ok
+          - mss_miss
+          - mss_hits
+          - mss_syn
+          - mss_mtu
+          - ntp_ok
+          - ipv6_ok
+          - honk_active
+          - exit_cn
+          - exit_foreign
+          - cron_total
+          - cron_failed
+
+template:
+  - sensor:
+      - name: "netdash RX Mbps"
+        unique_id: netdash_rx_mbps_yaml
+        unit_of_measurement: "Mbps"
+        state_class: measurement
+        state: "{{ state_attr('sensor.netdash','rx_mbps') }}"
+      - name: "netdash TX Mbps"
+        unique_id: netdash_tx_mbps_yaml
+        unit_of_measurement: "Mbps"
+        state_class: measurement
+        state: "{{ state_attr('sensor.netdash','tx_mbps') }}"
+      - name: "netdash DHCP Pct"
+        unique_id: netdash_dhcp_pct_yaml
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ state_attr('sensor.netdash','dhcp_pct') }}"
+  - binary_sensor:
+      - name: "netdash PPPoE"
+        unique_id: netdash_pppoe_up_yaml
+        icon: mdi:wan
+        state: "{{ state_attr('sensor.netdash','pppoe_up') | int(0) == 1 }}"
+      - name: "netdash MSS"
+        unique_id: netdash_mss_ok_yaml
+        icon: mdi:call-split
+        state: "{{ state_attr('sensor.netdash','mss_ok') | int(0) == 1 }}"

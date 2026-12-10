@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to netdash",
+        "description": "Enter the URL of your netdash panel and its API token (netdash panel → API Token card → generate). Example: {example}",
+        "data": {
+          "host": "netdash URL",
+          "token": "API Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to netdash. Check the URL and that /api/ha is reachable.",
+      "invalid_auth": "Invalid API token."
+    },
+    "abort": {
+      "already_configured": "This netdash instance is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "netdash options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  }
+}

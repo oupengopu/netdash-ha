@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.0 (2026-12-10)
+
+- 首个版本
+- `local_polling` 集成：从 netdash `/api/ha` 拉取指标
+- 40+ 传感器 + 6 个 binary_sensor（PPPoE / DHCP / honk / MSS / NTP / IPv6）
+- 配置流（URL + API Token）、选项流（轮询间隔 10~600 秒）
+- 支持中文/英文本地化
