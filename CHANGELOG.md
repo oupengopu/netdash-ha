@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (2026-12-10)
+
+- 修复 hassfest：manifest 键按字母序排列
+- 增加 brand/icon.png、logo.png（HACS brands 校验）
+
 ## 0.1.2 (2026-12-10)
 
 - 修复 manifest.json（integration_type: hub、version 0.1.2）
