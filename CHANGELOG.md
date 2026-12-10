@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-10)
+
+- 修正模板实体命名（sensor.netdash_lat_v6_ms 等与文档一致）
+- hacs.json 最低 HA 版本 2024.11.0
+- manifest 增加 integration_type: hub`n
 ## 0.1.0 (2026-12-10)
 
 - 首个版本
