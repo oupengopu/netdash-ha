@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 (2026-12-13)
+
+- **设备列表包含离线条目**：`sensor.netdash_devices` 的 `attributes.devices` 现在包含全部设备
+  - 每项新增 `online`（true/false）、`status`（在线/离线）、`last_offline`
+  - 新增 `online_count`，保留 `offline_count` / `total_count`
+  - `state` 仍为在线设备数，不破坏已有自动化
+- 自动化示例改为按 `online` / `status` 过滤
+
 ## 0.3.0 (2026-12-11)
 
 - **重做设备在线状态**：不再为每台设备建实体，改为单个 sensor.netdash_devices`n  - state = 在线设备数

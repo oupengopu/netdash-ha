@@ -63,7 +63,7 @@ binary_sensor.netdash_mss      MSS 钳位
 binary_sensor.netdash_ntp      NTP 同步
 binary_sensor.netdash_ipv6     IPv6 可用
 
-sensor.netdash_devices          在线设备列表（属性 devices）
+sensor.netdash_devices          设备列表（含在线/离线状态，属性 devices）
 ```
 
 ## 自动化示例
@@ -136,19 +136,21 @@ GET http://<netdash-ip>:8888/api/ha?token=<API_TOKEN>
 ## 许可
 
 MIT
-## 设备在线列表（单个传感器）
+## 设备列表（单个传感器）
 
 不按设备建实体，只用 **一个** 传感器 `sensor.netdash_devices`：
 
 - `state` = 在线设备数
-- `attributes.devices` = **在线设备列表**（离线设备不出现）
-  每项含：`name` / `ip` / `mac` / `vendor` / `link`（有线/2.4G/5G）/ `type` / `online_src`
-- `attributes.offline_count` = 离线数量（只给数字，不列明细）
+- `attributes.devices` = **全部设备列表**（在线 + 离线都会列出）
+  每项含：`name` / `ip` / `mac` / `vendor` / `link`（有线/2.4G/5G）/ `type` /
+  `online`（true/false）/ `status`（在线/离线）/ `online_src` / `last_offline`
+- `attributes.online_count` = 在线数量
+- `attributes.offline_count` = 离线数量
 - `attributes.total_count` = 设备总数
 
 ### 自动化示例
 
-某设备离线时触发（以 `客厅电视` 为例，名字取 `attributes.devices[].name`）：
+某设备离线时触发（以 `客厅电视` 为例，按 `online` 字段判断）：
 
 ```yaml
 automation:
@@ -157,7 +159,8 @@ automation:
       - platform: template
         value_template: >
           {{ state_attr('sensor.netdash_devices','devices')
-             | selectattr('name','eq','客厅电视') | list | count == 0 }}
+             | selectattr('name','eq','客厅电视')
+             | selectattr('online','eq',false) | list | count > 0 }}
         for: "00:05:00"
     action:
       - service: persistent_notification.create
@@ -175,7 +178,8 @@ automation:
       - platform: template
         value_template: >
           {{ state_attr('sensor.netdash_devices','devices')
-             | selectattr('name','eq','客厅电视') | list | count > 0 }}
+             | selectattr('name','eq','客厅电视')
+             | selectattr('online','eq',true) | list | count > 0 }}
     action:
       - service: persistent_notification.create
         data:
@@ -186,7 +190,9 @@ automation:
 
 ```jinja
 {{ state_attr('sensor.netdash_devices','devices') | map(attribute='name') | list }}
-{{ (state_attr('sensor.netdash_devices','devices') | selectattr('mac','eq','ac:17:94:d1:c2:89') | list | count) > 0 }}
+{{ state_attr('sensor.netdash_devices','devices')
+   | selectattr('name','eq','客厅电视') | map(attribute='status') | list }}
+{{ state_attr('sensor.netdash_devices','online_count') }}
 {{ state_attr('sensor.netdash_devices','offline_count') }}
 ```
 

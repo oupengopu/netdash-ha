@@ -56,9 +56,9 @@ class NetdashSensor(CoordinatorEntity[NetdashCoordinator], SensorEntity):
         return str(value)
 
 class NetdashDevicesSensor(CoordinatorEntity[NetdashCoordinator], SensorEntity):
-    """在线设备列表：state = 在线设备数，attributes.devices = 在线设备明细。
+    """设备列表：state = 在线设备数，attributes.devices = 全部设备明细。
 
-    离线设备不出现在 devices 列表里（attributes.offline_count 只给数量）。
+    每台设备都带 online / status（在线/离线），离线设备也保留在列表里。
     """
 
     _attr_has_entity_name = True
@@ -101,10 +101,14 @@ class NetdashDevicesSensor(CoordinatorEntity[NetdashCoordinator], SensorEntity):
                     "vendor": d.get("vendor"),
                     "link": d.get("link"),
                     "type": d.get("type"),
+                    "online": bool(d.get("online")),
+                    "status": "在线" if d.get("online") else "离线",
                     "online_src": d.get("online_src"),
+                    "last_offline": d.get("last_offline"),
                 }
-                for d in online
+                for d in total
             ],
+            "online_count": len(online),
             "offline_count": len(total) - len(online),
             "total_count": len(total),
         }
