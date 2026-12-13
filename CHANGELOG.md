@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-13)
+
+- **Kea 租约事件实时推送**（不再等轮询）
+  - 集成通过 netdash `/api/lease_events` 长轮询，收到事件立刻在 HA 事件总线触发
+  - 事件类型：`netdash_lease_event`
+  - 字段：`event` / `ip` / `mac` / `hostname` / `client_id` / `subnet_id` / `state` / `valid_lifetime` / `cltt` / `source` / `ts` / `seq`
+  - 支持 Kea hook：`lease4_renew`、`leases4_committed`、`lease4_release`、`lease4_expire`、`lease4_recover`、`lease4_decline`
+- Node-RED 用 **Events: all** 监听 `netdash_lease_event` 即可，不需要轮询 `sensor.netdash_devices`
+
 ## 0.3.1 (2026-12-13)
 
 - **设备列表包含离线条目**：`sensor.netdash_devices` 的 `attributes.devices` 现在包含全部设备

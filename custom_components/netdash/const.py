@@ -27,6 +27,8 @@ MIN_SCAN_INTERVAL = 10
 MAX_SCAN_INTERVAL = 600
 
 API_PATH = "/api/ha"
+LEASE_EVENTS_PATH = "/api/lease_events"
+LEASE_EVENT_TYPE = "netdash_lease_event"
 
 MANUFACTURER = "netdash"
 MODEL = "Gateway Dashboard"

@@ -128,6 +128,68 @@ GET http://<netdash-ip>:8888/api/ha?token=<API_TOKEN>
 | 实体不可用 | 看 `设置 → 设备与服务 → netdash → 重新加载`；HA 日志过滤 `netdash` |
 | 数据不更新 | 检查 netdash 侧 `systemctl status netdash`，以及 `/api/ha` 返回是否变化 |
 
+## 实时 DHCP 租约事件（v0.4.0）
+
+集成启动后会向 netdash 建立一条**长轮询**连接，Kea 租约事件一发生就立即在
+Home Assistant 事件总线触发：
+
+```
+事件类型：netdash_lease_event
+```
+
+常见字段：
+
+```json
+{
+  "event": "lease4_renew",
+  "ip": "192.168.31.100",
+  "mac": "aa:bb:cc:dd:ee:ff",
+  "hostname": "device-name",
+  "client_id": "...",
+  "subnet_id": "1",
+  "state": "0",
+  "valid_lifetime": "21600",
+  "cltt": "...",
+  "source": "kea",
+  "ts": 1797139000,
+  "seq": 1
+}
+```
+
+`event` 可能是：
+
+- `lease4_renew`
+- `leases4_committed`
+- `lease4_release`
+- `lease4_expire`
+- `lease4_recover`
+- `lease4_decline`
+
+HA 自动化：
+
+```yaml
+automation:
+  - alias: "DHCP 新租约通知"
+    trigger:
+      - platform: event
+        event_type: netdash_lease_event
+        event_data:
+          event: leases4_committed
+    action:
+      - service: persistent_notification.create
+        data:
+          title: "DHCP 租约事件"
+          message: "{{ trigger.event.data.ip }} → {{ trigger.event.data.hostname }}"
+```
+
+Node-RED 用 **Events: all** 节点：
+
+```
+Event Type: netdash_lease_event
+```
+
+不需要再轮询 `sensor.netdash_devices`。
+
 ## 隐私
 
 - 本集成**只在自己内网**访问你填写的 netdash 地址，不上传任何数据
