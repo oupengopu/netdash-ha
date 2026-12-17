@@ -142,7 +142,7 @@ Home Assistant 事件总线触发：
 ```json
 {
   "event": "lease4_renew",
-  "ip": "192.168.31.100",
+  "ip": "192.168.1.100",
   "mac": "aa:bb:cc:dd:ee:ff",
   "hostname": "device-name",
   "client_id": "...",
